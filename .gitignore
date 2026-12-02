@@ -1,0 +1,4 @@
+/dist/
+/.nightshift/
+*.lpk
+.lazycat-release.env
