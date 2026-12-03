@@ -80,7 +80,7 @@ application:
 services:
   nibble:
     # upstream: ghcr.io/ca-x/nibble:v0.3.3
-    image: ghcr.io/ca-x/nibble:v0.3.3
+    image: registry.lazycat.cloud/czyt/ca-x/nibble:64f369a705088c99
     binds:
       - /lzcapp/var/nibble:/opengist
     environment:
