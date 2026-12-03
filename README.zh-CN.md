@@ -4,7 +4,7 @@
 
 Nibble 是自托管的 Git 代码片段库，支持版本历史和 GitHub Gist 同步。本仓库将上游已发布的容器打包为懒猫应用，并负责商店发布。[Nibble 源码和独立部署包](https://github.com/ca-x/nibble)
 
-amd64 包的 ID 为 `community.lazycat.app.nibble`，需要 LazyCat OS 1.5 或更高版本。打开应用即使用当前微服账号登录。安装时可填写 GitHub Device Flow Client ID，以启用 Gist 同步。
+amd64 包的 ID 为 `community.lazycat.app.nibble`，需要 LazyCat OS 1.5 或更高版本。应用以单实例部署，微服公开入口为 `/`，由 Nibble 管理片段的访问权限。浏览器可通过内置 LazyCat OIDC 登录，首次登录时按 Nibble 的注册策略确认账户。微服客户端沿用现有的网关免密登录。安装时可填写 GitHub Device Flow Client ID，以启用 Gist 同步。
 
 | 桌面端 | 移动端 |
 | --- | --- |
@@ -25,7 +25,7 @@ lzc-cli lpk info /tmp/nibble-v0.2.1.lpk
 
 在已配置的 amd64 测试微服上，从 `lzc-cli box list` 选择设备并运行 `lzc-cli box switch <boxname>`。用 `lzc-cli lpk install /tmp/nibble-v0.2.1.lpk` 安装，在微服客户端打开 Nibble。测试 LPK 使用公开 GHCR 镜像，设备需要能拉取它。
 
-- 用两个微服账号分别打开 Nibble，验证免密登录、各自的身份和私有片段权限。创建并编辑一个片段，重启应用后复查内容和版本历史。
+- 验证未登录浏览器可访问 `/`，并通过 LazyCat OIDC 登录。用两个微服账号验证免密登录、各自的身份和私有片段权限。创建并编辑一个片段，重启应用后复查内容和版本历史。
 - 分别从本机和网盘选文件上传，将单文件和 ZIP 保存到本机和网盘。验证可写的他人共享目录，核对 `/__lazycat_file_bridge/` 请求及选择器返回的 `Owner`，并检查取消选择和只读目录的结果。
 - 验证 Git HTTP 的克隆与推送。部署参数有配置 GitHub Device Flow Client ID 时，再验证连接 GitHub 和 Gist 同步。运行故障可通过 `lzc-cli project info --release` 和 `lzc-cli project log --service nibble --release --follow=false` 查看。
 

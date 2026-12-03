@@ -1,6 +1,10 @@
 application:
   subdomain: nibble
+  multi_instance: false
+  oidc_redirect_path: /oauth/openid-connect/callback
   background_task: true
+  public_path:
+    - /
   upstreams:
     - location: /
       backend: http://nibble:6157/
@@ -14,7 +18,9 @@ application:
         ctx.headers.del("X-Nibble-LazyCat-Uid");
         const domain = "{{ .S.AppDomain }}";
         const requestHost = String(ctx.request.host || "").toLowerCase().split(":")[0];
-        if (ctx.safe_uid && requestHost === domain.toLowerCase()) {
+        const hasNibbleSession = String(ctx.headers.get("Cookie") || "").split(";")
+          .some(part => part.trim().startsWith("nibble_session="));
+        if (ctx.safe_uid && requestHost === domain.toLowerCase() && !hasNibbleSession) {
           ctx.headers.set("X-Nibble-LazyCat-Token", "{{ printf "%x" (stable_secret "nibble-gateway") }}");
           ctx.headers.set("X-Nibble-LazyCat-Uid", ctx.safe_uid);
         }
@@ -80,6 +86,12 @@ services:
     environment:
       - APPDOMAIN={{ .S.AppDomain }}
       - OG_EXTERNAL_URL=https://{{ .S.AppDomain }}
+      - OG_OIDC_PROVIDER_NAME=LazyCat
+      - OG_OIDC_CLIENT_KEY=${LAZYCAT_AUTH_OIDC_CLIENT_ID}
+      - OG_OIDC_SECRET=${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}
+      - OG_OIDC_DISCOVERY_URL=${LAZYCAT_AUTH_OIDC_ISSUER_URI}/.well-known/openid-configuration
+      - OG_OIDC_GROUP_CLAIM_NAME=groups
+      - OG_OIDC_ADMIN_GROUP=ADMIN
       - NIBBLE_LAZYCAT_TRUST_KEY={{ printf "%x" (stable_secret "nibble-gateway") }}
       - NIBBLE_GITHUB_DEVICE_CLIENT_ID={{ if .U.github_device_client_id }}{{ .U.github_device_client_id }}{{ end }}
       - OG_SSH_GIT_ENABLED=disabled

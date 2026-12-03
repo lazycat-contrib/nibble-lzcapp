@@ -4,7 +4,7 @@
 
 Nibble is a self-hosted Git snippet library with revision history and GitHub Gist sync. This repository packages the published Nibble container for LazyCat and handles its store releases. [Nibble source and standalone releases](https://github.com/ca-x/nibble)
 
-The amd64 package uses `community.lazycat.app.nibble` and requires LazyCat OS 1.5 or later. Open Nibble to sign in with your LazyCat account. Set the optional GitHub Device Flow client ID during installation to enable Gist sync.
+The amd64 package uses `community.lazycat.app.nibble` and requires LazyCat OS 1.5 or later. Nibble runs as a single instance with `/` open at the LazyCat gateway and applies its own gist permissions. Browsers can sign in with LazyCat OpenID Connect. First-time users confirm their accounts under Nibble's registration policy. The LazyCat client can continue using gateway sign-in. Set the optional GitHub Device Flow client ID during installation to enable Gist sync.
 
 | Desktop | Mobile |
 | --- | --- |
@@ -25,7 +25,7 @@ The upstream check resolves the public release tag to its `ca-x/nibble` commit a
 
 Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box switch <boxname>`. Install the test package with `lzc-cli lpk install /tmp/nibble-v0.2.1.lpk` and open Nibble in the LazyCat client. The device needs access to the public GHCR image.
 
-- Open Nibble with two LazyCat accounts and check gateway sign-in, identity, and private snippet permissions. Create and edit a snippet, then restart the app and confirm its contents and history persist.
+- Open `/` in a browser before signing in, then verify LazyCat OpenID Connect. Use two LazyCat accounts to check gateway sign-in, identity, and private snippet permissions. Create and edit a snippet, then restart the app and confirm its contents and history persist.
 - Upload using both the local and LazyCat file pickers. Save an individual file and a ZIP both locally and to LazyCat. Check that saving to another user's writable shared directory uses `/__lazycat_file_bridge/` with the selector's `Owner` header. Check cancellation and a read-only shared directory as well.
 - Check clone and push over Git HTTP. Verify GitHub sign-in and Gist sync if the optional Device Flow client ID is configured. Use `lzc-cli project info --release` and `lzc-cli project log --service nibble --release --follow=false` for runtime diagnostics.
 
