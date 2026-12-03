@@ -70,7 +70,7 @@ if [[ "$digest" != "$actual" ]]; then
     exit 1
 fi
 if [[ -n "$expected_digest" && "$digest" != "$expected_digest" ]]; then
-    echo 'The current OCI index differs from the index verified on the device.' >&2
+    echo 'The current OCI index differs from the expected digest.' >&2
     exit 1
 fi
 

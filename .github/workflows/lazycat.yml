@@ -1,24 +1,22 @@
 name: Publish Nibble to both LazyCat stores
 
 on:
+  schedule:
+    - cron: '23 3 * * *'
   workflow_dispatch:
     inputs:
       review-only:
         description: Check official pending review status without building or publishing.
         type: boolean
         default: false
-      release-tag:
-        description: Published upstream Git tag for the image and LPK.
-        required: true
-        type: string
-        default: v0.3.4
-      verified-index-digest:
-        description: Verified SHA-256 of the released GHCR OCI index. Required for publication.
-        type: string
       dry-run:
-        description: Inspect the published image without registry copies, uploads, or repository changes.
+        description: Discover the latest stable image without copying, uploading, or changing repository files.
         type: boolean
-        default: true
+        default: false
+      repair-release:
+        description: Recover a missing GitHub Release while an official review is pending. The official store still enforces its review rules.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +27,7 @@ concurrency:
 
 jobs:
   official-review:
-    if: inputs.review-only && github.repository == 'lazycat-contrib/nibble-lzcapp' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.review-only && github.repository == 'lazycat-contrib/nibble-lzcapp' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -43,61 +41,18 @@ jobs:
         shell: bash
         run: python3 scripts/check-official-review.py | tee -a "$GITHUB_STEP_SUMMARY"
 
-  preflight:
-    if: ${{ !inputs.review-only && github.repository == 'lazycat-contrib/nibble-lzcapp' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Verify the upstream release and public image
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release-tag }}
-          VERIFIED_INDEX_DIGEST: ${{ inputs.verified-index-digest }}
-          DRY_RUN: ${{ inputs.dry-run }}
-          HAS_LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN != '' }}
-          HAS_APPSTORE_URL: ${{ secrets.APPSTORE_URL != '' }}
-          HAS_APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN != '' }}
-        shell: bash
-        run: |
-          if [[ "$TAG" != v0.3.4 ]]; then
-            echo 'This workflow is pinned to v0.3.4.' >&2
-            exit 1
-          fi
-          if [[ "$DRY_RUN" == false ]]; then
-            if [[ -z "$VERIFIED_INDEX_DIGEST" ]]; then
-              echo 'Supply the verified OCI index digest for this release.' >&2
-              exit 1
-            fi
-            missing=()
-            for name in LZC_API_TOKEN APPSTORE_URL APPSTORE_TOKEN; do
-              present="HAS_$name"
-              if [[ "${!present}" != true ]]; then
-                missing+=("$name")
-              fi
-            done
-            if (( ${#missing[@]} )); then
-              printf 'Missing Actions Secret: %s\n' "${missing[@]}" >&2
-              exit 1
-            fi
-          fi
-          scripts/verify-upstream.sh "$TAG" "$VERIFIED_INDEX_DIGEST"
-
   lazycat:
-    needs: preflight
+    if: ${{ !inputs.review-only && github.repository == 'lazycat-contrib/nibble-lzcapp' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: write
       pull-requests: write
     uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
     with:
-      operation: auto
+      operation: ${{ github.event_name == 'workflow_dispatch' && inputs.repair-release && 'check' || 'auto' }}
       config: .github/lazycat-action.yml
-      dry-run: ${{ inputs.dry-run }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
       toolchains: none
       versioned-release-asset: true
-      keep-alive: false
     secrets:
       LZC_API_HOST: ${{ secrets.LZC_API_HOST }}
       LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}

@@ -17,15 +17,16 @@ Browser OIDC sign-in requests `profile`. If the provider exposes custom fields, 
 ## Build and verify
 
 ```sh
-scripts/verify-upstream.sh v0.3.4
+tag=$(gh release view --repo ca-x/nibble --json tagName --jq .tagName)
+scripts/verify-upstream.sh "$tag"
 bash scripts/prepare-lazycat.sh
-lzc-cli project build -o /tmp/nibble-v0.3.4.lpk
-lzc-cli lpk info /tmp/nibble-v0.3.4.lpk
+lzc-cli project build -o /tmp/nibble.lpk
+lzc-cli lpk info /tmp/nibble.lpk
 ```
 
-The upstream check resolves the public release tag to its `ca-x/nibble` commit and prints the verified GHCR index and both Linux platform digests. Record the index digest for publication. The build fetches the LazyCat file picker and verifies its pinned SHA-256.
+The upstream check resolves the public release tag to its `ca-x/nibble` commit and prints the verified GHCR index and both Linux platform digests. The build fetches the LazyCat file picker and verifies its pinned SHA-256.
 
-Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box switch <boxname>`. Install the test package with `lzc-cli lpk install /tmp/nibble-v0.3.4.lpk` and open Nibble in the LazyCat client. The device needs access to the public GHCR image.
+Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box switch <boxname>`. Install the test package with `lzc-cli lpk install /tmp/nibble.lpk` and open Nibble in the LazyCat client. The device pulls the image recorded in the manifest.
 
 - Open `/` in a browser before signing in, then verify LazyCat OpenID Connect. Use two LazyCat accounts to check gateway sign-in, identity, and private snippet permissions. Create and edit a snippet, then restart the app and confirm its contents and history persist.
 - Upload using both the local and LazyCat file pickers. Save an individual file and a ZIP both locally and to LazyCat. Check that saving to another user's writable shared directory uses `/__lazycat_file_bridge/` with the selector's `Owner` header. Check cancellation and a read-only shared directory as well.
@@ -33,9 +34,9 @@ Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box 
 
 ## Publish
 
-Run **Publish Nibble to both LazyCat stores** from `main`. Select `review-only` to read the pending official review for this package, even before the upstream release exists. Review history is available in the developer portal. [LazyCat developer portal](https://developer.lazycat.cloud/manage)
+**Publish Nibble to both LazyCat stores** runs daily at 03:23 UTC. Run it from `main` to check for updates immediately. It selects the latest stable SemVer tag from GHCR, copies the amd64 image to the LazyCat registry, validates the upstream release and OCI index during packaging, and publishes the versioned LPK to this repository and both stores. The Action maintains `package.yml` and the manifest image and upstream comment together.
 
-`release-tag` defaults to `v0.3.4`. The default `dry-run` checks the public upstream release and image. After verifying the release image and preparing screenshots, leave `review-only` off, supply its verified digest as `verified-index-digest`, and turn off `dry-run`. The workflow rechecks the digest and credential availability, copies the image to the LazyCat registry, then packages and submits the same `community.lazycat.app.nibble-v0.3.4.lpk` to both stores. The GitHub Release and LPK belong to this packaging repository. An official review for the same or a newer version pauses publication. The official store still decides whether it can accept a newer submission while an older version is pending.
+Select `dry-run` to preview the discovered version without copying or publishing. Select `review-only` to check for an official review. An official review for the same or a newer version pauses normal publication. Use `repair-release` to recover a missing GitHub Release while an official review is pending. The official store decides whether it can accept a submission in that state. [LazyCat developer portal](https://developer.lazycat.cloud/manage)
 
 Run `scripts/capture-store-screenshots.sh` with a versioned Nibble binary, the upstream tag and commit, and the binary SHA-256. Review its three desktop and three mobile PNGs before copying them into `docs/screenshots/`. The script prints their directory and verifies the version and image dimensions.
 
@@ -44,5 +45,3 @@ Run `scripts/capture-store-screenshots.sh` with a versioned Nibble binary, the u
 | `LZC_API_TOKEN` | LazyCat developer PAT for registry delivery and official submission. |
 | `APPSTORE_URL` | MiaoMiao store URL. |
 | `APPSTORE_TOKEN` | MiaoMiao store publishing token. |
-
-For the next rollout, update the selected version in the workflow, the Action's image tag filter, the package version, and the upstream image tag in the manifest. Verify the released image and refresh the screenshots for that version.

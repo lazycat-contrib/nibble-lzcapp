@@ -32,8 +32,7 @@ images:
     source: ghcr.io/ca-x/nibble
     channel: stable
     sort: semver
-    # Select the exact upstream version approved for this rollout.
-    tag_regex: '^v0\.3\.4$'
+    tag_regex: '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
     delivery:
       mode: lazycat
 
