@@ -86,7 +86,7 @@ services:
     environment:
       - APPDOMAIN={{ .S.AppDomain }}
       - OG_EXTERNAL_URL=https://{{ .S.AppDomain }}
-      - OG_OIDC_PROVIDER_NAME=LazyCat
+      - OG_OIDC_PROVIDER_NAME=懒猫微服
       - OG_OIDC_CLIENT_KEY=${LAZYCAT_AUTH_OIDC_CLIENT_ID}
       - OG_OIDC_SECRET=${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}
       - OG_OIDC_DISCOVERY_URL=${LAZYCAT_AUTH_OIDC_ISSUER_URI}/.well-known/openid-configuration
