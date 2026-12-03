@@ -1,5 +1,5 @@
 package: community.lazycat.app.nibble
-version: 0.3.1
+version: 0.3.2
 name: Nibble
 description: Self-hosted Git snippets with optional GitHub Gist and GitLab Snippet sync
 min_os_version: 1.5.0

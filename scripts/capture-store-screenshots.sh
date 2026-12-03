@@ -155,8 +155,9 @@ detail="['$gist_title', '片段整理员'].every(value => document.querySelector
 plugins="['GitHub', 'GitLab', '0.1.0'].every(value => document.querySelector('#plugins-sync')?.parentElement.innerText.includes(value))"
 about="document.querySelector('.about-details code')?.textContent === '${tag#v}' && document.querySelector('.about-identity img')?.naturalWidth > 0"
 
+search_match="Array.from(document.querySelectorAll('.snippet-matches a')).some(link => link.innerText.includes('git-notes.md') && link.innerText.includes('git status --short'))"
 ab set viewport 1440 810 1 >/dev/null
-visit "/gists/$gist?scope=mine" "($library) && ($detail)" desktop-library.png
+visit "/gists/$gist?scope=mine&q=status" "($library) && ($detail) && ($search_match)" desktop-library.png
 ab open "$url/new" >/dev/null
 ab wait --fn 'document.querySelector(".cm-content") && document.querySelector(".compose-submit button")?.textContent.includes("私密")' >/dev/null
 ab fill '.file-name-field input' 'release-check.sh' >/dev/null
@@ -174,7 +175,7 @@ capture desktop-editor.png
 visit /settings/plugins?tab=install "$plugins" desktop-settings.png
 
 ab set viewport 390 844 2 >/dev/null
-visit /library/mine "$library" mobile-library.png
+visit "/library/mine?q=status" "($library) && ($search_match)" mobile-library.png
 visit "/gists/$gist?scope=mine" "$detail" mobile-gist.png
 visit /settings/about "$about" ''
 visit /settings/administration "Boolean(document.querySelector('nav.detail-tabs'))" ''

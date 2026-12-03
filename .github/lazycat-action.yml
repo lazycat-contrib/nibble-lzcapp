@@ -33,7 +33,7 @@ images:
     channel: stable
     sort: semver
     # Select the exact upstream version approved for this rollout.
-    tag_regex: '^v0\.3\.1$'
+    tag_regex: '^v0\.3\.2$'
     delivery:
       mode: lazycat
 

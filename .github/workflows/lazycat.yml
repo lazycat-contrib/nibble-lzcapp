@@ -11,7 +11,7 @@ on:
         description: Published upstream Git tag for the image and LPK.
         required: true
         type: string
-        default: v0.3.1
+        default: v0.3.2
       verified-index-digest:
         description: Verified SHA-256 of the released GHCR OCI index. Required for publication.
         type: string
@@ -62,8 +62,8 @@ jobs:
           HAS_APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN != '' }}
         shell: bash
         run: |
-          if [[ "$TAG" != v0.3.1 ]]; then
-            echo 'This workflow is pinned to v0.3.1.' >&2
+          if [[ "$TAG" != v0.3.2 ]]; then
+            echo 'This workflow is pinned to v0.3.2.' >&2
             exit 1
           fi
           if [[ "$DRY_RUN" == false ]]; then
