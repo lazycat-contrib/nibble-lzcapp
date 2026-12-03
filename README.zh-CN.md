@@ -15,15 +15,15 @@ amd64 包的 ID 为 `community.lazycat.app.nibble`，需要 LazyCat OS 1.5 或�
 ## 构建和验证
 
 ```sh
-scripts/verify-upstream.sh v0.2.1
+scripts/verify-upstream.sh v0.3.0
 bash scripts/prepare-lazycat.sh
-lzc-cli project build -o /tmp/nibble-v0.2.1.lpk
-lzc-cli lpk info /tmp/nibble-v0.2.1.lpk
+lzc-cli project build -o /tmp/nibble-v0.3.0.lpk
+lzc-cli lpk info /tmp/nibble-v0.3.0.lpk
 ```
 
 上游检查将公开发行标签解析为 `ca-x/nibble` 的 Git 提交，并输出经校验的 GHCR 索引与两个 Linux 平台的摘要。记录索引摘要供正式发布使用。构建时下载懒猫文件选择器并校验固定的 SHA-256。
 
-在已配置的 amd64 测试微服上，从 `lzc-cli box list` 选择设备并运行 `lzc-cli box switch <boxname>`。用 `lzc-cli lpk install /tmp/nibble-v0.2.1.lpk` 安装，在微服客户端打开 Nibble。测试 LPK 使用公开 GHCR 镜像，设备需要能拉取它。
+在已配置的 amd64 测试微服上，从 `lzc-cli box list` 选择设备并运行 `lzc-cli box switch <boxname>`。用 `lzc-cli lpk install /tmp/nibble-v0.3.0.lpk` 安装，在微服客户端打开 Nibble。测试 LPK 使用公开 GHCR 镜像，设备需要能拉取它。
 
 - 验证未登录浏览器可访问 `/`，并通过 LazyCat OIDC 登录。用两个微服账号验证免密登录、各自的身份和私有片段权限。创建并编辑一个片段，重启应用后复查内容和版本历史。
 - 分别从本机和网盘选文件上传，将单文件和 ZIP 保存到本机和网盘。验证可写的他人共享目录，核对 `/__lazycat_file_bridge/` 请求及选择器返回的 `Owner`，并检查取消选择和只读目录的结果。
@@ -33,7 +33,7 @@ lzc-cli lpk info /tmp/nibble-v0.2.1.lpk
 
 从 `main` 手动运行 **Publish Nibble to both LazyCat stores**。可先勾选 `review-only`，查询包 ID 对应的官方待审版本。此模式可在上游发版前运行。已结束的审核记录在官方开发者后台查看。[官方开发者后台](https://developer.lazycat.cloud/manage)
 
-`release-tag` 默认为 `v0.2.1`，`dry-run` 默认开启，检查公开的上游发行版和镜像。核对发行镜像并准备截图后，保持 `review-only` 关闭，填入核对过的 `verified-index-digest`，再关闭 `dry-run`。工作流会先重新校验摘要和凭据可用性，再将镜像复制到懒猫镜像仓库，打包并向两家商店提交同一个 `community.lazycat.app.nibble-v0.2.1.lpk`。GitHub Release 和 LPK 归本打包仓库维护。官方仍有待审版本时，正式工作流会暂停。
+`release-tag` 默认为 `v0.3.0`，`dry-run` 默认开启，检查公开的上游发行版和镜像。核对发行镜像并准备截图后，保持 `review-only` 关闭，填入核对过的 `verified-index-digest`，再关闭 `dry-run`。工作流会先重新校验摘要和凭据可用性，再将镜像复制到懒猫镜像仓库，打包并向两家商店提交同一个 `community.lazycat.app.nibble-v0.3.0.lpk`。GitHub Release 和 LPK 归本打包仓库维护。官方待审版本相同或更新时会暂停。已有旧版待审时，是否接受新版提交由官方商店决定。
 
 | Actions Secret | 用途 |
 | --- | --- |

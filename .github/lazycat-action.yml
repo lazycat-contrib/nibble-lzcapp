@@ -33,7 +33,7 @@ images:
     channel: stable
     sort: semver
     # Select the exact upstream version approved for this rollout.
-    tag_regex: '^v0\.2\.1$'
+    tag_regex: '^v0\.3\.0$'
     delivery:
       mode: lazycat
 
@@ -41,7 +41,7 @@ stores:
   official:
     enabled: true
     create_if_missing: true
-    continue_if_newer_version: false
+    continue_if_newer_version: true
     skip_if_version_exists: true
     application:
       language: zh
