@@ -152,27 +152,32 @@ capture() {
 
 library="Array.from(document.querySelectorAll('.snippet-row')).some(row => row.innerText.includes('$gist_title'))"
 detail="['$gist_title', '片段整理员'].every(value => document.querySelector('article.detail-screen')?.innerText.includes(value))"
-plugins="['GitHub', 'GitLab', '0.1.0'].every(value => document.querySelector('#plugins-sync')?.parentElement.innerText.includes(value))"
+appearance="Boolean(document.querySelector('.theme-options') && document.querySelector('.code-theme-select'))"
 about="document.querySelector('.about-details code')?.textContent === '${tag#v}' && document.querySelector('.about-identity img')?.naturalWidth > 0"
 
 search_match="Array.from(document.querySelectorAll('.snippet-matches a')).some(link => link.innerText.includes('git-notes.md') && link.innerText.includes('git status --short'))"
 ab set viewport 1440 810 1 >/dev/null
 visit "/gists/$gist?scope=mine&q=status" "($library) && ($detail) && ($search_match)" desktop-library.png
+visit /settings/appearance "$appearance" ''
+ab click '.code-theme-select' >/dev/null
+ab find text 'One Dark' click --exact >/dev/null
+ab wait --fn 'document.documentElement.dataset.codeTheme === "one-dark"' >/dev/null
 ab open "$url/new" >/dev/null
 ab wait --fn 'document.querySelector(".cm-content") && document.querySelector(".compose-submit button")?.textContent.includes("私密")' >/dev/null
-ab fill '.file-name-field input' 'release-check.sh' >/dev/null
-ab fill '.cm-content' $'#!/bin/sh\nset -eu\n\nprintf "Checking Nibble...\\n"\ncurl -fsS http://127.0.0.1:6157/healthcheck\n' >/dev/null
+ab fill '.file-name-field input' 'release-check.rs' >/dev/null
+ab fill '.cm-content' $'fn main() {\n    let address = "http://127.0.0.1:6157/healthcheck";\n    println!("Checking Nibble at {address}");\n}\n' >/dev/null
 ab fill '.editor-fields > label:nth-child(1) input' '发布前快速验证' >/dev/null
 ab fill '.compose-path input' 'release-check' >/dev/null
 ab fill '.editor-fields textarea' '检查实例健康状态，再确认发布版本。' >/dev/null
-for topic in shell release; do
+for topic in rust release; do
     ab fill '.compose-topic-input > input:not([type=hidden])' "$topic" >/dev/null
     ab press Enter >/dev/null
     ab wait --fn "Boolean(document.querySelector('.compose-topic-input input[name=topics][value=$topic]'))" >/dev/null
 done
+ab wait --fn 'document.documentElement.dataset.codeTheme === "one-dark" && Boolean(document.querySelector(".cm-foldGutter [title=折叠此行]"))' >/dev/null
 ab eval 'document.activeElement?.blur()' >/dev/null
 capture desktop-editor.png
-visit /settings/plugins?tab=install "$plugins" desktop-settings.png
+visit /settings/appearance "$appearance" desktop-settings.png
 
 ab set viewport 390 844 2 >/dev/null
 visit "/library/mine?q=status" "($library) && ($search_match)" mobile-library.png
