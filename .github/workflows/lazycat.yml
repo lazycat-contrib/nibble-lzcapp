@@ -57,6 +57,7 @@ jobs:
           persist-credentials: false
       - name: Verify the upstream release and public image
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release-tag }}
           VERIFIED_INDEX_DIGEST: ${{ inputs.verified-index-digest }}
           DEVICE_VERIFIED: ${{ inputs.device-verified }}

@@ -17,13 +17,25 @@ api="https://api.github.com/repos/$repo"
 registry=https://ghcr.io
 fetch=(curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 30)
 
-"${fetch[@]}" "$api/releases/tags/$tag" | jq -e --arg tag "$tag" '
+github_fetch=("${fetch[@]}" -H 'Accept: application/vnd.github+json')
+if [[ -n ${GH_TOKEN:-} ]]; then
+    github_fetch+=(-H "Authorization: Bearer $GH_TOKEN")
+fi
+
+github() {
+    if ! "${github_fetch[@]}" "$api/$1"; then
+        printf 'GitHub upstream verification failed at %s.\n' "$1" >&2
+        return 1
+    fi
+}
+
+github "releases/tags/$tag" | jq -e --arg tag "$tag" '
     .tag_name == $tag and .draft == false and .prerelease == false and
     ([.assets[].name] | (index("SHA256SUMS") != null) and
                      (index("nibble-" + $tag + "-linux-amd64.tar.gz") != null))
 ' >/dev/null
 
-ref=$("${fetch[@]}" "$api/git/ref/tags/$tag")
+ref=$(github "git/ref/tags/$tag")
 for ((depth = 0; depth < 8; depth++)); do
     object=$(jq -er '.object | [.type, .sha] | @tsv' <<<"$ref")
     read -r kind revision <<<"$object"
@@ -33,7 +45,7 @@ for ((depth = 0; depth < 8; depth++)); do
     fi
     case "$kind" in
         commit) break ;;
-        tag) ref=$("${fetch[@]}" "$api/git/tags/$revision") ;;
+        tag) ref=$(github "git/tags/$revision") ;;
         *) echo 'The upstream tag does not resolve to a commit.' >&2; exit 1 ;;
     esac
 done
