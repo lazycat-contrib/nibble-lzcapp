@@ -79,8 +79,8 @@ application:
         });
 services:
   nibble:
-    # upstream: ghcr.io/ca-x/nibble:v0.3.2
-    image: registry.lazycat.cloud/czyt/ca-x/nibble:58cc6180168e02aa
+    # upstream: ghcr.io/ca-x/nibble:v0.3.3
+    image: ghcr.io/ca-x/nibble:v0.3.3
     binds:
       - /lzcapp/var/nibble:/opengist
     environment:
@@ -90,6 +90,8 @@ services:
       - OG_OIDC_CLIENT_KEY=${LAZYCAT_AUTH_OIDC_CLIENT_ID}
       - OG_OIDC_SECRET=${LAZYCAT_AUTH_OIDC_CLIENT_SECRET}
       - OG_OIDC_DISCOVERY_URL=${LAZYCAT_AUTH_OIDC_ISSUER_URI}/.well-known/openid-configuration
+      - NIBBLE_OIDC_USERNAME_CLAIM={{ if .U.oidc_username_claim }}{{ .U.oidc_username_claim }}{{ end }}
+      - NIBBLE_OIDC_DISPLAY_NAME_CLAIM={{ if .U.oidc_display_name_claim }}{{ .U.oidc_display_name_claim }}{{ end }}
       - OG_OIDC_GROUP_CLAIM_NAME=groups
       - OG_OIDC_ADMIN_GROUP=ADMIN
       - NIBBLE_LAZYCAT_TRUST_KEY={{ printf "%x" (stable_secret "nibble-gateway") }}

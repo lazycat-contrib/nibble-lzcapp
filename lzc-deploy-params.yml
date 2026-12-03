@@ -5,12 +5,30 @@ params:
     description: Optional client ID of a GitHub OAuth App with Device Flow enabled. Leave blank to disable GitHub Gist sync.
     optional: true
     default_value: ''
+  - id: oidc_username_claim
+    type: string
+    name: OIDC username claim
+    description: Optional claim used for the local username suggestion. Leave blank to use preferred_username.
+    optional: true
+    default_value: ''
+  - id: oidc_display_name_claim
+    type: string
+    name: OIDC display name claim
+    description: Optional claim used for the display name at sign-up. Leave blank to use the standard profile claims.
+    optional: true
+    default_value: ''
 
 locales:
   zh:
     github_device_client_id:
       name: GitHub OAuth Client ID
       description: 填写已启用 Device Flow 的 GitHub OAuth App Client ID。留空时关闭 GitHub Gist 同步。
+    oidc_username_claim:
+      name: OIDC 用户名字段
+      description: 可选，指定用于建议本地用户名的字段。留空时读取 preferred_username。
+    oidc_display_name_claim:
+      name: OIDC 显示名字段
+      description: 可选，指定用于首次注册显示名的字段。留空时读取标准 profile 字段。
   en:
     github_device_client_id:
       name: GitHub OAuth client ID
