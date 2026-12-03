@@ -15,16 +15,25 @@ amd64 包的 ID 为 `community.lazycat.app.nibble`，需要 LazyCat OS 1.5 或�
 ## 构建和验证
 
 ```sh
-scripts/verify-upstream.sh v0.1.0
+scripts/verify-upstream.sh v0.2.0
 bash scripts/prepare-lazycat.sh
-lzc-cli project build -o /tmp/nibble-v0.1.0.lpk
+lzc-cli project build -o /tmp/nibble-v0.2.0.lpk
+lzc-cli lpk info /tmp/nibble-v0.2.0.lpk
 ```
 
-上游检查将公开发行标签解析为 `ca-x/nibble` 的实际 Git 提交，并校验 GHCR 镜像索引摘要、源码提交和 Linux 架构。构建时下载懒猫文件选择器并验证固定的 SHA-256。将 LPK 安装到 amd64 微服后，可检查网关登录、重启后的数据持久化，以及通过懒猫共享存储选择和下载文件。
+上游检查将公开发行标签解析为 `ca-x/nibble` 的 Git 提交，并输出经校验的 GHCR 索引与两个 Linux 平台的摘要。记录索引摘要供正式发布使用。构建时下载懒猫文件选择器并校验固定的 SHA-256。
+
+在已配置的 amd64 测试微服上，从 `lzc-cli box list` 选择设备并运行 `lzc-cli box switch <boxname>`。用 `lzc-cli lpk install /tmp/nibble-v0.2.0.lpk` 安装，在微服客户端打开 Nibble。测试 LPK 使用公开 GHCR 镜像，设备需要能拉取它。
+
+- 用两个微服账号分别打开 Nibble，验证免密登录、各自的身份和私有片段权限。创建并编辑一个片段，重启应用后复查内容和版本历史。
+- 分别从本机和网盘选文件上传，将单文件和 ZIP 保存到本机和网盘。验证可写的他人共享目录，核对 `/__lazycat_file_bridge/` 请求及选择器返回的 `Owner`，并检查取消选择和只读目录的结果。
+- 验证 Git HTTP 的克隆与推送。部署参数有配置 GitHub Device Flow Client ID 时，再验证连接 GitHub 和 Gist 同步。运行故障可通过 `lzc-cli project info --release` 和 `lzc-cli project log --service nibble --release --follow=false` 查看。
 
 ## 发布
 
-从 `main` 手动运行 **Publish Nibble to both LazyCat stores**，填写 `release-tag=v0.1.0`。试运行会先检查公开的上游发行版和镜像。设备验证完成后，勾选 `device-verified` 并关闭 `dry-run`，即可将镜像送入懒猫镜像仓库，并向官方商店和喵喵商店提交同一个已校验的 `community.lazycat.app.nibble-v0.1.0.lpk`。GitHub Release 和 LPK 归本打包仓库维护，官方商店需要审核。
+从 `main` 手动运行 **Publish Nibble to both LazyCat stores**。可先勾选 `review-only`，查询包 ID 对应的官方待审版本。此模式可在上游发版前运行。已结束的审核记录在官方开发者后台查看。[官方开发者后台](https://developer.lazycat.cloud/manage)
+
+`release-tag` 默认为 `v0.2.0`，`dry-run` 默认开启，检查公开的上游发行版和镜像。设备验收和截图准备完成后，保持 `review-only` 关闭，勾选 `device-verified`，填入验收时记录的 `verified-index-digest`，并关闭 `dry-run`。工作流会先重新校验摘要和凭据可用性，再将镜像复制到懒猫镜像仓库，打包并向两家商店提交同一个 `community.lazycat.app.nibble-v0.2.0.lpk`。GitHub Release 和 LPK 归本打包仓库维护。官方仍有待审版本时，正式工作流会暂停。
 
 | Actions Secret | 用途 |
 | --- | --- |
@@ -32,4 +41,4 @@ lzc-cli project build -o /tmp/nibble-v0.1.0.lpk
 | `APPSTORE_URL` | 喵喵商店地址。 |
 | `APPSTORE_TOKEN` | 喵喵商店发布凭据。 |
 
-首次发布固定使用 `v0.1.0`。下一次发布需同步更新 `.github/workflows/lazycat.yml` 和 `.github/lazycat-action.yml` 中的版本选择。
+下一次发布需同步更新工作流、Action 的镜像标签过滤条件、`package.yml` 版本和 Manifest 的上游镜像标签，再按设备验收流程检查对应构建。

@@ -32,8 +32,8 @@ images:
     source: ghcr.io/ca-x/nibble
     channel: stable
     sort: semver
-    # The first dual-store rollout is tied to the exact image tested on a device.
-    tag_regex: '^v0\.1\.0$'
+    # The rollout is tied to the exact tag tested on a device.
+    tag_regex: '^v0\.2\.0$'
     delivery:
       mode: lazycat
 

@@ -2,8 +2,13 @@
 set -euo pipefail
 
 tag=${1:?Expected an upstream stable release tag}
+expected_digest=${2:-}
 if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-    echo 'Expected a stable Nibble tag such as v0.1.0.' >&2
+    echo 'Expected a stable Nibble tag such as v0.2.0.' >&2
+    exit 1
+fi
+if [[ -n "$expected_digest" && ! "$expected_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    echo 'Expected an OCI index digest in sha256:<64 lowercase hex digits> format.' >&2
     exit 1
 fi
 
@@ -52,6 +57,10 @@ if [[ "$digest" != "$actual" ]]; then
     echo 'The registry digest does not match the OCI index bytes.' >&2
     exit 1
 fi
+if [[ -n "$expected_digest" && "$digest" != "$expected_digest" ]]; then
+    echo 'The current OCI index differs from the index verified on the device.' >&2
+    exit 1
+fi
 
 jq -e --arg tag "$tag" --arg revision "$revision" '
     .annotations["org.opencontainers.image.version"] == $tag and
@@ -65,3 +74,4 @@ jq -e --arg tag "$tag" --arg revision "$revision" '
 }
 
 printf 'Upstream commit %s\nVerified image %s/%s:%s@%s\n' "$revision" ghcr.io "$repo" "$tag" "$digest"
+jq -r '.manifests[] | select(.platform.os == "linux") | "linux/\(.platform.architecture) \(.digest)"' "$scratch/index.json"

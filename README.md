@@ -15,16 +15,25 @@ The amd64 package uses `community.lazycat.app.nibble` and requires LazyCat OS 1.
 ## Build and verify
 
 ```sh
-scripts/verify-upstream.sh v0.1.0
+scripts/verify-upstream.sh v0.2.0
 bash scripts/prepare-lazycat.sh
-lzc-cli project build -o /tmp/nibble-v0.1.0.lpk
+lzc-cli project build -o /tmp/nibble-v0.2.0.lpk
+lzc-cli lpk info /tmp/nibble-v0.2.0.lpk
 ```
 
-The upstream check resolves the public release tag to its `ca-x/nibble` commit and verifies the GHCR index digest, source revision and Linux platforms. The build fetches the LazyCat file picker and verifies its pinned SHA-256. Install the LPK on an amd64 device to check gateway sign-in, persistence after restart, and file selection and downloads through LazyCat shared storage.
+The upstream check resolves the public release tag to its `ca-x/nibble` commit and prints the verified GHCR index and both Linux platform digests. Record the index digest for publication. The build fetches the LazyCat file picker and verifies its pinned SHA-256.
+
+Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box switch <boxname>`. Install the test package with `lzc-cli lpk install /tmp/nibble-v0.2.0.lpk` and open Nibble in the LazyCat client. The device needs access to the public GHCR image.
+
+- Open Nibble with two LazyCat accounts and check gateway sign-in, identity, and private snippet permissions. Create and edit a snippet, then restart the app and confirm its contents and history persist.
+- Upload using both the local and LazyCat file pickers. Save an individual file and a ZIP both locally and to LazyCat. Check that saving to another user's writable shared directory uses `/__lazycat_file_bridge/` with the selector's `Owner` header. Check cancellation and a read-only shared directory as well.
+- Check clone and push over Git HTTP. Verify GitHub sign-in and Gist sync if the optional Device Flow client ID is configured. Use `lzc-cli project info --release` and `lzc-cli project log --service nibble --release --follow=false` for runtime diagnostics.
 
 ## Publish
 
-Run **Publish Nibble to both LazyCat stores** from `main` with `release-tag=v0.1.0`. The dry run checks the public upstream release and image first. After device verification, mark `device-verified` and disable `dry-run` to deliver the image to the LazyCat registry and submit the verified `community.lazycat.app.nibble-v0.1.0.lpk` to the official and MiaoMiao stores. The GitHub Release and LPK belong to this packaging repository. The official store submission enters review.
+Run **Publish Nibble to both LazyCat stores** from `main`. Select `review-only` to read the pending official review for this package, even before the upstream release exists. Review history is available in the developer portal. [LazyCat developer portal](https://developer.lazycat.cloud/manage)
+
+`release-tag` defaults to `v0.2.0`. The default `dry-run` checks the public upstream release and image. After device verification and screenshot preparation, leave `review-only` off, select `device-verified`, enter the accepted image index as `verified-index-digest`, and turn off `dry-run`. The workflow rechecks the digest and credential availability, copies the image to the LazyCat registry, then packages and submits the same `community.lazycat.app.nibble-v0.2.0.lpk` to both stores. The GitHub Release and LPK belong to this packaging repository. A pending official review pauses publication.
 
 | Actions secret | Purpose |
 | --- | --- |
@@ -32,4 +41,4 @@ Run **Publish Nibble to both LazyCat stores** from `main` with `release-tag=v0.1
 | `APPSTORE_URL` | MiaoMiao store URL. |
 | `APPSTORE_TOKEN` | MiaoMiao store publishing token. |
 
-The first rollout is pinned to `v0.1.0`. Update the selected version in `.github/workflows/lazycat.yml` and `.github/lazycat-action.yml` for the next release.
+For the next rollout, update the selected version in the workflow, the Action's image tag filter, the package version, and the upstream image tag in the manifest. Repeat device verification on that build.
