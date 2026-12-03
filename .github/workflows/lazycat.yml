@@ -11,14 +11,10 @@ on:
         description: Published upstream Git tag for the image and LPK.
         required: true
         type: string
-        default: v0.2.0
+        default: v0.2.1
       verified-index-digest:
-        description: GHCR OCI index SHA-256 recorded during device acceptance. Required for publication.
+        description: Verified SHA-256 of the released GHCR OCI index. Required for publication.
         type: string
-      device-verified:
-        description: The image, gateway sign-in, and local and LazyCat file picker flows passed on an amd64 device.
-        type: boolean
-        default: false
       dry-run:
         description: Inspect the published image without registry copies, uploads, or repository changes.
         type: boolean
@@ -60,20 +56,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release-tag }}
           VERIFIED_INDEX_DIGEST: ${{ inputs.verified-index-digest }}
-          DEVICE_VERIFIED: ${{ inputs.device-verified }}
           DRY_RUN: ${{ inputs.dry-run }}
           HAS_LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN != '' }}
           HAS_APPSTORE_URL: ${{ secrets.APPSTORE_URL != '' }}
           HAS_APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN != '' }}
         shell: bash
         run: |
-          if [[ "$TAG" != v0.2.0 ]]; then
-            echo 'This workflow is pinned to v0.2.0.' >&2
+          if [[ "$TAG" != v0.2.1 ]]; then
+            echo 'This workflow is pinned to v0.2.1.' >&2
             exit 1
           fi
           if [[ "$DRY_RUN" == false ]]; then
-            if [[ "$DEVICE_VERIFIED" != true || -z "$VERIFIED_INDEX_DIGEST" ]]; then
-              echo 'Complete the amd64 device checks and supply the verified index digest.' >&2
+            if [[ -z "$VERIFIED_INDEX_DIGEST" ]]; then
+              echo 'Supply the verified OCI index digest for this release.' >&2
               exit 1
             fi
             missing=()

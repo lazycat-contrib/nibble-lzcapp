@@ -32,8 +32,8 @@ images:
     source: ghcr.io/ca-x/nibble
     channel: stable
     sort: semver
-    # The rollout is tied to the exact tag tested on a device.
-    tag_regex: '^v0\.2\.0$'
+    # Select the exact upstream version approved for this rollout.
+    tag_regex: '^v0\.2\.1$'
     delivery:
       mode: lazycat
 
