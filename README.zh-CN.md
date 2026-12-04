@@ -12,7 +12,7 @@ amd64 包的 ID 为 `community.lazycat.app.nibble`，需要 LazyCat OS 1.5 或�
 | --- | --- |
 | [片段库](docs/screenshots/desktop-library.png) | [片段库](docs/screenshots/mobile-library.png) |
 | [编辑器](docs/screenshots/desktop-editor.png) | [片段详情](docs/screenshots/mobile-gist.png) |
-| [代码配色](docs/screenshots/desktop-settings.png) | [站点品牌](docs/screenshots/mobile-settings.png) |
+| [关于](docs/screenshots/desktop-settings.png) | [关于](docs/screenshots/mobile-settings.png) |
 
 ## 构建和验证
 

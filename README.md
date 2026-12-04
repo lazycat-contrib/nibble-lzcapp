@@ -12,7 +12,7 @@ Browser OIDC sign-in requests `profile`. If the provider exposes custom fields, 
 | --- | --- |
 | [Library](docs/screenshots/desktop-library.png) | [Library](docs/screenshots/mobile-library.png) |
 | [Editor](docs/screenshots/desktop-editor.png) | [Snippet](docs/screenshots/mobile-gist.png) |
-| [Code appearance](docs/screenshots/desktop-settings.png) | [Site branding](docs/screenshots/mobile-settings.png) |
+| [About](docs/screenshots/desktop-settings.png) | [About](docs/screenshots/mobile-settings.png) |
 
 ## Build and verify
 

@@ -154,6 +154,7 @@ library="Array.from(document.querySelectorAll('.snippet-row')).some(row => row.i
 detail="['$gist_title', '片段整理员'].every(value => document.querySelector('article.detail-screen')?.innerText.includes(value))"
 appearance="Boolean(document.querySelector('.theme-options') && document.querySelector('.code-theme-select'))"
 about="document.querySelector('.about-details code')?.textContent === '${tag#v}' && document.querySelector('.about-identity img')?.naturalWidth > 0"
+mascot="document.querySelector('.mascot-button')?.textContent.includes('换个表情') && performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/nibble-mascot-') && entry.decodedBodySize > 0)"
 
 search_match="Array.from(document.querySelectorAll('.snippet-matches a')).some(link => link.innerText.includes('git-notes.md') && link.innerText.includes('git status --short'))"
 ab set viewport 1440 810 1 >/dev/null
@@ -177,19 +178,27 @@ done
 ab wait --fn 'document.documentElement.dataset.codeTheme === "one-dark" && Boolean(document.querySelector(".cm-foldGutter [title=折叠此行]"))' >/dev/null
 ab eval 'document.activeElement?.blur()' >/dev/null
 capture desktop-editor.png
-visit /settings/appearance "$appearance" desktop-settings.png
+
+visit /settings/about "($about) && ($mascot)" ''
+for _ in 1 2 3 4; do ab click '.mascot-button' >/dev/null; done
+ab wait --fn 'document.querySelector(".about-mascot [role=status]")?.textContent === "Nibble 在欢呼。"' >/dev/null
+ab eval 'document.activeElement?.blur()' >/dev/null
+capture desktop-settings.png
 
 ab set viewport 390 844 2 >/dev/null
 visit "/library/mine?q=status" "($library) && ($search_match)" mobile-library.png
 visit "/gists/$gist?scope=mine" "$detail" mobile-gist.png
-visit /settings/about "$about" ''
+visit /settings/about "($about) && ($mascot)" ''
+ab click '.mascot-button' >/dev/null
+ab wait --fn 'document.querySelector(".about-mascot [role=status]")?.textContent === "Nibble 笑出了声。"' >/dev/null
+ab eval 'document.activeElement?.blur()' >/dev/null
+capture mobile-settings.png
+
 visit /settings/administration "Boolean(document.querySelector('nav.detail-tabs'))" ''
 ab find text '站点品牌' click --exact >/dev/null
 ab wait --fn 'Boolean(document.querySelector(".site-branding input") && document.querySelector(".site-brand-preview"))' >/dev/null
 ab find label '站点名称' fill 'Nibble 工作台' >/dev/null
 ab wait --fn 'document.querySelector(".site-brand-preview strong")?.textContent === "Nibble 工作台"' >/dev/null
-ab eval 'document.activeElement?.blur()' >/dev/null
-capture mobile-settings.png
 
 if [[ "$mode" == capture ]]; then
     python3 - "$output" <<'PY'
