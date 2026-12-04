@@ -24,7 +24,7 @@ lzc-cli project build -o /tmp/nibble.lpk
 lzc-cli lpk info /tmp/nibble.lpk
 ```
 
-The upstream check resolves the public release tag to its `ca-x/nibble` commit and prints the verified GHCR index and both Linux platform digests. The build fetches the LazyCat file picker and verifies its pinned SHA-256.
+The upstream check resolves the stable Git tag to its `ca-x/nibble` commit and prints the verified GHCR index and both Linux platform digests. The build fetches the LazyCat file picker and verifies its pinned SHA-256.
 
 Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box switch <boxname>`. Install the test package with `lzc-cli lpk install /tmp/nibble.lpk` and open Nibble in the LazyCat client. The device pulls the image recorded in the manifest.
 
@@ -34,7 +34,7 @@ Choose a configured amd64 test device from `lzc-cli box list` with `lzc-cli box 
 
 ## Publish
 
-**Publish Nibble to both LazyCat stores** runs daily at 03:23 UTC. Run it from `main` to check for updates immediately. It selects the latest stable SemVer tag from GHCR, copies the amd64 image to the LazyCat registry, validates the upstream release and OCI index during packaging, and publishes the versioned LPK to this repository and both stores. The Action maintains `package.yml` and the manifest image and upstream comment together.
+**Publish Nibble to both LazyCat stores** runs daily at 03:23 UTC. Run it from `main` to check for updates immediately. It selects the latest stable SemVer tag from GHCR, copies the amd64 image to the LazyCat registry, checks that the OCI index identifies the same commit as the upstream Git tag, and publishes the versioned LPK to this repository and both stores. Packaging can start as soon as the stable Git tag and image are available. The Action maintains `package.yml` and the manifest image and upstream comment together.
 
 Select `dry-run` to preview the discovered version without copying or publishing. Select `review-only` to check for an official review. An official review for the same or a newer version pauses normal publication. Use `repair-release` to recover a missing GitHub Release while an official review is pending. The official store decides whether it can accept a submission in that state. [LazyCat developer portal](https://developer.lazycat.cloud/manage)
 

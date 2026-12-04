@@ -24,7 +24,7 @@ lzc-cli project build -o /tmp/nibble.lpk
 lzc-cli lpk info /tmp/nibble.lpk
 ```
 
-上游检查将公开发行标签解析为 `ca-x/nibble` 的 Git 提交，并输出经校验的 GHCR 索引和两个 Linux 平台的摘要。构建时下载懒猫文件选择器并校验固定的 SHA-256。
+上游检查将稳定版 Git 标签解析为 `ca-x/nibble` 的提交，并输出经校验的 GHCR 索引和两个 Linux 平台的摘要。构建时下载懒猫文件选择器并校验固定的 SHA-256。
 
 在已配置的 amd64 测试微服上，从 `lzc-cli box list` 选择设备并运行 `lzc-cli box switch <boxname>`。用 `lzc-cli lpk install /tmp/nibble.lpk` 安装，在微服客户端打开 Nibble。设备会拉取 Manifest 中记录的镜像。
 
@@ -34,7 +34,7 @@ lzc-cli lpk info /tmp/nibble.lpk
 
 ## 发布
 
-**Publish Nibble to both LazyCat stores** 每天 03:23 UTC 运行，也可从 `main` 手动触发。工作流从 GHCR 发现最新的稳定 SemVer 标签，将 amd64 镜像复制到懒猫镜像仓库，在打包阶段校验上游发行版和 OCI 索引，然后将带版本号的 LPK 发布到本仓库和两家商店。Action 同步维护 `package.yml` 的版本以及 Manifest 中的镜像引用和上游标签注释。
+**Publish Nibble to both LazyCat stores** 每天 03:23 UTC 运行，也可从 `main` 手动触发。工作流从 GHCR 发现最新的稳定 SemVer 标签，将 amd64 镜像复制到懒猫镜像仓库，校验 OCI 索引与上游 Git 标签指向同一提交，然后将带版本号的 LPK 发布到本仓库和两家商店。稳定 Git 标签和镜像就绪后即可开始打包。Action 同步维护 `package.yml` 的版本以及 Manifest 中的镜像引用和上游标签注释。
 
 勾选 `dry-run` 可预览发现的版本，勾选 `review-only` 可查询官方待审记录。官方待审版本相同或更新时，常规发布会暂停。已有官方待审且 GitHub Release 缺失时，可用 `repair-release` 补发 GitHub 产物，审核仍由官方商店处理。[官方开发者后台](https://developer.lazycat.cloud/manage)
 

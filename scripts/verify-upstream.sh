@@ -29,12 +29,6 @@ github() {
     fi
 }
 
-github "releases/tags/$tag" | jq -e --arg tag "$tag" '
-    .tag_name == $tag and .draft == false and .prerelease == false and
-    ([.assets[].name] | (index("SHA256SUMS") != null) and
-                     (index("nibble-" + $tag + "-linux-amd64.tar.gz") != null))
-' >/dev/null
-
 ref=$(github "git/ref/tags/$tag")
 for ((depth = 0; depth < 8; depth++)); do
     object=$(jq -er '.object | [.type, .sha] | @tsv' <<<"$ref")
