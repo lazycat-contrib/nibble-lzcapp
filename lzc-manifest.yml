@@ -79,8 +79,8 @@ application:
         });
 services:
   nibble:
-    # upstream: ghcr.io/ca-x/nibble:v0.3.11
-    image: registry.lazycat.cloud/czyt/ca-x/nibble:b6d56d20578335ec
+    # upstream: ghcr.io/ca-x/nibble:v0.3.12
+    image: registry.lazycat.cloud/czyt/ca-x/nibble:33e12ffb14ca0d58
     binds:
       - /lzcapp/var/nibble:/opengist
     environment:
